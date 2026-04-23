@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EcoVolt — Smart energy calculator that tracks appliance consumption, monthly units, bill estimates, and carbon footprint.">
+    <title>EcoVolt — Smart Energy Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Cabinet+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated background grid -->
+    <div class="bg-grid"></div>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="page-shell">
+        <!-- HEADER -->
+        <header class="top-bar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 3L6 17H15L14 29L26 15H17L18 3Z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>EcoVolt</h1>
+                    <span class="brand-tag">Energy Dashboard</span>
+                </div>
+            </div>
+            <nav class="top-nav">
+                <button class="nav-pill active" data-tab="calculator">Calculator</button>
+                <button class="nav-pill" data-tab="tracker">Tracker</button>
+                <button class="nav-pill" data-tab="tips">Eco Tips</button>
+            </nav>
+            <button id="themeToggle" class="theme-button" aria-label="Toggle dark mode">
+                <span class="theme-icon">☀️</span>
+                <span class="theme-label">Light</span>
+            </button>
+        </header>
+
+        <!-- STATS BAR -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-chip">
+                <span class="stat-value" id="statAppliances">0</span>
+                <span class="stat-label">Appliances tracked</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-chip">
+                <span class="stat-value" id="statUnits">0.00</span>
+                <span class="stat-label">kWh / month</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-chip">
+                <span class="stat-value" id="statBill">₹0</span>
+                <span class="stat-label">Est. monthly bill</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-chip">
+                <span class="stat-value" id="statCarbon">0.00</span>
+                <span class="stat-label">kg CO₂ / month</span>
+            </div>
+        </div>
+
+        <main class="container">
+            <!-- CALCULATOR TAB -->
+            <div class="tab-panel active" id="tab-calculator">
+                <div class="main-grid">
+                    <!-- FORM CARD -->
+                    <section class="card form-card">
+                        <div class="card-header">
+                            <div class="header-accent"></div>
+                            <div>
+                                <h2>Add Appliance</h2>
+                                <p>Enter the appliance details to calculate its energy footprint.</p>
+                            </div>
+                        </div>
+
+                        <form id="energyForm" novalidate>
+                            <div class="field-group">
+                                <label for="appliance">Appliance Name</label>
+                                <div class="input-wrapper">
+                                    <span class="input-icon">🔌</span>
+                                    <input type="text" id="appliance" name="appliance" placeholder="e.g. Fan, Fridge, LED Bulb" autocomplete="off" required>
+                                </div>
+                            </div>
+
+                            <div class="field-row">
+                                <div class="field-group">
+                                    <label for="power">Power <span class="unit-badge">Watts</span></label>
+                                    <div class="input-wrapper">
+                                        <span class="input-icon">⚡</span>
+                                        <input type="number" id="power" name="power" placeholder="e.g. 100" min="1" step="1" required>
+                                    </div>
+                                </div>
+                                <div class="field-group">
+                                    <label for="hours">Daily Usage <span class="unit-badge">Hours</span></label>
+                                    <div class="input-wrapper">
+                                        <span class="input-icon">🕐</span>
+                                        <input type="number" id="hours" name="hours" placeholder="e.g. 4" min="0.1" max="24" step="0.1" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="tariff">Electricity Tariff <span class="unit-badge">₹/kWh</span></label>
+                                <div class="tariff-row">
+                                    <div class="input-wrapper flex-1">
+                                        <span class="input-icon">₹</span>
+                                        <input type="number" id="tariff" name="tariff" value="8" min="1" step="0.5">
+                                    </div>
+                                    <div class="preset-pills">
+                                        <button type="button" class="preset-pill" data-value="5">₹5</button>
+                                        <button type="button" class="preset-pill active" data-value="8">₹8</button>
+                                        <button type="button" class="preset-pill" data-value="10">₹10</button>
+                                        <button type="button" class="preset-pill" data-value="12">₹12</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="buttons-row">
+                                <button type="submit" id="calculateButton">
+                                    <span>Calculate</span>
+                                    <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"/></svg>
+                                </button>
+                                <button type="button" id="addToTrackerBtn" class="secondary" disabled>
+                                    <span>+ Add to Tracker</span>
+                                </button>
+                                <button type="button" id="resetButton" class="ghost">Reset</button>
+                            </div>
+                        </form>
+
+                        <div id="result" class="result-card" aria-live="polite"></div>
+                        <div id="energyTip" class="energy-tip"></div>
+                    </section>
+
+                    <!-- RIGHT PANEL -->
+                    <aside class="side-panel">
+                        <!-- Gauge Card -->
+                        <div class="card gauge-card">
+                            <h3>Efficiency Meter</h3>
+                            <div class="gauge-wrap">
+                                <svg class="gauge-svg" viewBox="0 0 200 130">
+                                    <defs>
+                                        <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#22c55e"/>
+                                            <stop offset="50%" stop-color="#eab308"/>
+                                            <stop offset="100%" stop-color="#ef4444"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Track -->
+                                    <path d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="rgba(148,163,184,0.15)" stroke-width="14" stroke-linecap="round"/>
+                                    <!-- Fill -->
+                                    <path id="gaugeFill" d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="251" style="transition: stroke-dashoffset 1s cubic-bezier(0.34,1.56,0.64,1)"/>
+                                    <!-- Needle -->
+                                    <g id="gaugeNeedle" style="transform-origin:100px 110px; transform:rotate(-90deg); transition: transform 1s cubic-bezier(0.34,1.56,0.64,1)">
+                                        <line x1="100" y1="110" x2="100" y2="40" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+                                        <circle cx="100" cy="110" r="5" fill="var(--accent)"/>
+                                    </g>
+                                    <text id="gaugeLabel" x="100" y="128" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="DM Mono, monospace">No data yet</text>
+                                </svg>
+                                <div class="gauge-legend">
+                                    <span class="legend-dot green"></span>Efficient
+                                    <span class="legend-dot yellow"></span>Moderate
+                                    <span class="legend-dot red"></span>High Use
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick presets -->
+                        <div class="card presets-card">
+                            <h3>Quick Presets</h3>
+                            <p class="muted-text">Tap to auto-fill common appliances</p>
+                            <div class="preset-grid">
+                                <button class="preset-item" data-name="LED Bulb" data-watts="9" data-hrs="8">💡<span>LED Bulb</span><small>9W</small></button>
+                                <button class="preset-item" data-name="Ceiling Fan" data-watts="75" data-hrs="8">🌀<span>Fan</span><small>75W</small></button>
+                                <button class="preset-item" data-name="Refrigerator" data-watts="150" data-hrs="24">🧊<span>Fridge</span><small>150W</small></button>
+                                <button class="preset-item" data-name="Air Conditioner" data-watts="1500" data-hrs="6">❄️<span>AC</span><small>1.5kW</small></button>
+                                <button class="preset-item" data-name="Washing Machine" data-watts="500" data-hrs="1">🫧<span>Washer</span><small>500W</small></button>
+                                <button class="preset-item" data-name="TV (LED 40\")" data-watts="60" data-hrs="5">📺<span>TV</span><small>60W</small></button>
+                                <button class="preset-item" data-name="Laptop" data-watts="45" data-hrs="6">💻<span>Laptop</span><small>45W</small></button>
+                                <button class="preset-item" data-name="Geyser/Heater" data-watts="2000" data-hrs="0.5">🚿<span>Geyser</span><small>2kW</small></button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+
+            <!-- TRACKER TAB -->
+            <div class="tab-panel" id="tab-tracker">
+                <div class="card tracker-card">
+                    <div class="card-header">
+                        <div class="header-accent"></div>
+                        <div>
+                            <h2>Appliance Tracker</h2>
+                            <p>All your tracked appliances in one place.</p>
+                        </div>
+                        <button id="clearTrackerBtn" class="ghost small" style="margin-left:auto">Clear All</button>
+                    </div>
+                    <div id="trackerList" class="tracker-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">📋</div>
+                            <p>No appliances tracked yet.</p>
+                            <small>Calculate an appliance and click <strong>Add to Tracker</strong>.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bar chart -->
+                <div class="card chart-card" id="chartCard" style="display:none">
+                    <h3>Consumption Breakdown</h3>
+                    <div id="barChart" class="bar-chart"></div>
+                </div>
+            </div>
+
+            <!-- TIPS TAB -->
+            <div class="tab-panel" id="tab-tips">
+                <div class="tips-grid">
+                    <div class="card tip-card featured">
+                        <div class="tip-icon">🌱</div>
+                        <div>
+                            <h3>Switch to LED Lighting</h3>
+                            <p>LED bulbs consume up to 90% less energy than incandescent bulbs and last 15–25× longer. Replacing 10 bulbs can save ₹1,000–₹2,000 per year.</p>
+                            <div class="savings-tag">Avg. saving: ₹1,500/yr</div>
+                        </div>
+                    </div>
+                    <div class="card tip-card">
+                        <div class="tip-icon">❄️</div>
+                        <div>
+                            <h3>Optimize Your AC Settings</h3>
+                            <p>Setting your AC to 24°C instead of 18°C reduces consumption by ~24%. Each degree higher saves ~6% electricity.</p>
+                            <div class="savings-tag">Avg. saving: ₹3,000/yr</div>
+                        </div>
+                    </div>
+                    <div class="card tip-card">
+                        <div class="tip-icon">🔌</div>
+                        <div>
+                            <h3>Eliminate Phantom Loads</h3>
+                            <p>Standby power (phantom load) accounts for 5–10% of a home's electricity. Use smart power strips or unplug chargers when not in use.</p>
+                            <div class="savings-tag">Avg. saving: ₹600/yr</div>
+                        </div>
+                    </div>
+                    <div class="card tip-card">
+                        <div class="tip-icon">🌊</div>
+                        <div>
+                            <h3>Cold Water Washing</h3>
+                            <p>90% of the energy used by a washing machine goes to heating water. Switching to cold water washes can save significant electricity.</p>
+                            <div class="savings-tag">Avg. saving: ₹800/yr</div>
+                        </div>
+                    </div>
+                    <div class="card tip-card">
+                        <div class="tip-icon">⭐</div>
+                        <div>
+                            <h3>BEE Star Ratings Matter</h3>
+                            <p>A 5-star rated appliance can consume 20–30% less energy than a 1-star model. Always check Bureau of Energy Efficiency ratings before buying.</p>
+                            <div class="savings-tag">Lifetime saving: ₹10,000+</div>
+                        </div>
+                    </div>
+                    <div class="card tip-card">
+                        <div class="tip-icon">☀️</div>
+                        <div>
+                            <h3>Solar Panels for Home</h3>
+                            <p>A 1kW rooftop solar system can generate ~1,400 units/year in India. With govt. subsidies, payback period is now just 4–5 years.</p>
+                            <div class="savings-tag">Avg. saving: ₹8,000/yr</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer-bar">
+            <div class="footer-content">
+                <span>⚡ EcoVolt</span>
+                <span>•</span>
+                <span>Smart energy tracking for every home</span>
+                <span>•</span>
+                <a href="https://github.com/yourusername/ecovolt" target="_blank" rel="noopener" class="gh-link">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                    View on GitHub
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
